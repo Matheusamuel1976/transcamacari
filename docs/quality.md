@@ -127,3 +127,11 @@ Navegador: inventário CUA respondeu; acesso a localhost foi negado pelo control
 - Cobertura automatizada adicionada para conteúdo, alternância de cobrança, acessibilidade, navegação, marca, contraste e ausência de divulgação de aplicativo. O E2E também verifica a seção em desktop/mobile e ausência de overflow horizontal.
 - Detector Impeccable executado uma vez após as alterações visuais: zero apontamentos.
 - Verificação local: 61 testes Vitest aprovados, lint sem erros/avisos, build aprovado, `git diff --check` aprovado e E2E público aprovado em 56 navegações com 46 linhas, desktop e mobile.
+
+# Pontos de ônibus no mapa — 16/11/2026
+
+- O mapa solicita localização ao abrir. Com permissão, filtra pontos num raio de 1,5 km; sem permissão ou suporte, mantém todos os pontos com coordenadas válidas e avisa o usuário.
+- Pontos são derivados dos itinerários existentes e agrupados somente quando nome normalizado e coordenadas coincidem. Coordenadas sem origem de geocodificação ou marcadas como estimadas não são exibidas.
+- Ao selecionar uma linha, o percurso usa geometria viária cadastrada que passa a até 150 m das paradas. Se ida e volta não conectarem exatamente, a volta reutiliza a geometria da ida em sentido inverso; nenhum conector reto é inventado.
+- Ônibus em movimento e previsões de chegada não foram implementados. A interface avisa que não há rastreamento nem ETA disponível.
+- Verificação local: 69 testes Vitest aprovados, lint sem erros/avisos, build aprovado, `git diff --check` aprovado e detector Impeccable sem apontamentos. Os avisos de configuração Vite sobre `esbuild`/`oxc` permanecem preexistentes. Fluxo visual em navegador e dados remotos reais não foram validados nesta etapa.
