@@ -82,7 +82,11 @@ export function LinesManagement() {
         categoria: form.categoria,
         visivel: form.visivel,
         ...(isCompany
-          ? {}
+          ? {
+              company_id: user.company_id,
+              escopo_acesso: 'empresa_privada',
+              publicado: false,
+            }
           : {
               publicado: form.publicado,
               company_id: null,

@@ -57,7 +57,7 @@ export function ChapterPlanos() {
             <p className="pricing__features">{plan.features}</p>
             <div className="pricing__offer">
               <strong>{plan[billingCycle]}</strong>
-              <span>{billingCycle === 'monthly' ? 'por mês' : 'por ano'}</span>
+              <span>{billingCycle === 'monthly' ? 'por veículo/mês' : 'por veículo/ano'}</span>
               <TransitionLink to="/register?tipo=empresa" variant="auth">
                 Cadastrar empresa <ArrowUpRight size={18} />
               </TransitionLink>

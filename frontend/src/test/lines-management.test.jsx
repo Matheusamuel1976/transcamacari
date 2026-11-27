@@ -21,6 +21,7 @@ const service = vi.hoisted(() => ({
   })),
   listCompany: vi.fn(async () => ({ data: [] })),
   update: vi.fn(async () => ({ data: { id: 8 } })),
+  create: vi.fn(async () => ({ data: { id: 9 } })),
   schedules: vi.fn(async () => ({
     data: [{ id: 91, categoria: 'uteis', horario: '05:00' }],
   })),
@@ -35,7 +36,7 @@ vi.mock('../services/api', () => ({
       listPublicAdmin: service.listPublicAdmin,
       listCompany: service.listCompany,
       update: service.update,
-      create: vi.fn(),
+      create: service.create,
       remove: vi.fn(),
     },
     horarios: {
@@ -71,6 +72,27 @@ test('empresa consulta apenas suas linhas e não recebe controle de publicação
   expect(service.listPublicAdmin).not.toHaveBeenCalled();
   expect(container.textContent).not.toContain('Publicado no catálogo municipal');
   expect(container.textContent).toContain('Disponível para a equipe');
+});
+
+test('cadastro de empresa grava a linha no escopo privado da própria empresa', async () => {
+  auth.user = { role: 'company_admin', company_id: 14 };
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () => root.render(<LinesManagement />));
+  await act(async () => Promise.resolve());
+
+  await act(async () =>
+    container.querySelector('form').dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    ),
+  );
+
+  expect(service.create).toHaveBeenCalledWith(expect.objectContaining({
+    company_id: 14,
+    escopo_acesso: 'empresa_privada',
+    publicado: false,
+  }));
 });
 
 test('editar linha remove horários existentes e grava usando o ID da linha', async () => {

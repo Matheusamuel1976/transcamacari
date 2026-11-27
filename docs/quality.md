@@ -135,3 +135,10 @@ Navegador: inventário CUA respondeu; acesso a localhost foi negado pelo control
 - Ao selecionar uma linha, o percurso usa geometria viária cadastrada que passa a até 150 m das paradas. Se ida e volta não conectarem exatamente, a volta reutiliza a geometria da ida em sentido inverso; nenhum conector reto é inventado.
 - Ônibus em movimento e previsões de chegada não foram implementados. A interface avisa que não há rastreamento nem ETA disponível.
 - Verificação local: 69 testes Vitest aprovados, lint sem erros/avisos, build aprovado, `git diff --check` aprovado e detector Impeccable sem apontamentos. Os avisos de configuração Vite sobre `esbuild`/`oxc` permanecem preexistentes. Fluxo visual em navegador e dados remotos reais não foram validados nesta etapa.
+
+# Rotas privadas, VLibras e planos por veículo — 27/11/2026
+
+- O formulário de linhas para `company_admin` agora envia `company_id`, `escopo_acesso: empresa_privada` e `publicado: false` ao criar e editar. A correção atende ao `WITH CHECK` das políticas já presentes; RLS continua validando o vínculo e o trigger do banco continua forçando o escopo privado.
+- Os planos mostram preço por veículo no período selecionado: veículo/mês ou veículo/ano. Valores e alternância mensal/anual foram preservados.
+- VLibras foi integrado pelo script oficial do widget no HTML da aplicação. A carga visual e a tradução em navegador não foram verificadas.
+- Verificação local: 70 testes Vitest aprovados em 22 arquivos, lint sem erros/avisos, build aprovado e `git diff --check` aprovado. O Vite ainda avisa sobre opções `esbuild`/`oxc`; um teste do ErrorBoundary imprime erro sintético esperado embora a suíte passe. Cadastro real no Supabase não foi validado; nenhuma migration foi aplicada, nem houve push ou deploy.
