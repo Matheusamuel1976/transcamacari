@@ -19,7 +19,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer onload="window.dispatchEvent(new Event('vlibras:ready'))"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

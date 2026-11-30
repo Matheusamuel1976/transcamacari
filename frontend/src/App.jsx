@@ -36,6 +36,21 @@ function LoadingScreen() {
   );
 }
 
+function VlibrasWidget() {
+  React.useEffect(() => {
+    const initialize = () => {
+      if (window.VLibras?.Widget && !document.querySelector('[data-vlibras-ready]')) {
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+        document.body.setAttribute('data-vlibras-ready', 'true');
+      }
+    };
+    if (window.VLibras) initialize();
+    else window.addEventListener('vlibras:ready', initialize, { once: true });
+    return () => window.removeEventListener('vlibras:ready', initialize);
+  }, []);
+  return <div vw="" className="enabled" aria-label="VLibras"><div vw-access-button="" className="active" /><div vw-plugin-wrapper=""><div className="vw-plugin-top-wrapper" /></div></div>;
+}
+
 function MembershipState({ status }) {
   const { logout } = useAuth();
   const pending = status === 'pending';
@@ -245,6 +260,7 @@ function AppContent() {
     <>
       <ScrollManager />
       <TransitionOverlay />
+      <VlibrasWidget />
       {!isDashboard && <Navbar />}
       <main id="main-content" className={`main-content${isCatalog ? ' main-content--catalog' : ''}`}>
         <ErrorBoundary key={pathname}><AppRoutes /></ErrorBoundary>
