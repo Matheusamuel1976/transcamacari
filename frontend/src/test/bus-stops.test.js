@@ -38,6 +38,20 @@ test('ignora coordenadas inválidas e estimadas ao criar pontos do mapa', () => 
   expect(stops.map(stop => stop.name)).toEqual(['Válida']);
 });
 
+test('associa pontos oficiais à geometria pública mais próxima e preserva os não associados', () => {
+  const line = makeLine(1, 'S01', 'Centro', [
+    { nome: 'Origem', latitude: -12.7, longitude: -38.3 },
+    { nome: 'Destino', latitude: -12.7, longitude: -38.31 },
+  ]);
+  line.routes = [{ sentido: 'ida', geometry: { type: 'LineString', coordinates: [[-38.3, -12.7], [-38.31, -12.7]] } }];
+  const stops = buildBusStops([line], [
+    { id: 'kml-1', code: 'BDT_1', rua: 'Rua da rota', latitude: -12.7, longitude: -38.305 },
+    { id: 'kml-2', code: 'BDT_2', rua: 'Sem rota', latitude: -12.72, longitude: -38.35 },
+  ]);
+  expect(stops.find(stop => stop.name === 'Rua da rota').lines.map(item => item.code)).toEqual(['S01']);
+  expect(stops.find(stop => stop.name === 'Sem rota').lines).toEqual([]);
+});
+
 test('filtra pontos pelo raio de 1,5 km e mostra todos quando não há posição', () => {
   const stops = buildBusStops([makeLine(1, 'S01', 'Centro', [
     { nome: 'Próxima', latitude: -12.7, longitude: -38.3 },

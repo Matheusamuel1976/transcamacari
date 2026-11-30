@@ -55,7 +55,16 @@ function sameCoordinate(a, b) {
   return Number(a[0]) === Number(b[0]) && Number(a[1]) === Number(b[1]);
 }
 
-export function buildBusStops(lines) {
+function officialLineMatches(stop, line) {
+  return (line.routes ?? []).some(route => {
+    const coordinates = route.geometry?.coordinates;
+    if (!Array.isArray(coordinates) || coordinates.length < 2) return false;
+    const path = coordinates.map(([longitude, latitude]) => [Number(latitude), Number(longitude)]);
+    return path.slice(1).some((end, index) => distanceToSegmentMeters(stop, path[index], end) <= MAX_STOP_ROUTE_DISTANCE_METERS);
+  });
+}
+
+export function buildBusStops(lines, officialStops = []) {
   const stops = new Map();
   (Array.isArray(lines) ? lines : []).forEach(line => {
     (line.locais ?? []).forEach(point => {
@@ -85,6 +94,27 @@ export function buildBusStops(lines) {
           line,
         });
       }
+    });
+  });
+  const linesWithGeometry = (Array.isArray(lines) ? lines : []).filter(line => (line.routes ?? []).some(route => route.geometry?.coordinates?.length >= 2));
+  if (!linesWithGeometry.length) return [...stops.values()].map(stop => ({
+    ...stop,
+    lines: [...stop.lines.values()].sort((a, b) => String(a.code).localeCompare(String(b.code), 'pt-BR', { numeric: true })),
+  }));
+  (Array.isArray(officialStops) ? officialStops : []).forEach((point, index) => {
+    if (!validPoint(point)) return;
+    const latitude = Number(point.latitude);
+    const longitude = Number(point.longitude);
+    const name = String(point.rua || point.referencia || point.code || `Ponto oficial ${index + 1}`).trim();
+    const key = `official|${latitude}|${longitude}`;
+    let stop = [...stops.values()].find(item => Number(item.latitude) === latitude && Number(item.longitude) === longitude);
+    if (!stop) stop = stops.get(key);
+    if (!stop) {
+      stop = { id: key, name, latitude, longitude, lines: new Map(), official: true };
+      stops.set(key, stop);
+    }
+    linesWithGeometry.filter(line => officialLineMatches(point, line)).forEach(line => {
+      if (!stop.lines.has(String(line.id))) stop.lines.set(String(line.id), { id: line.id, code: line.code, name: line.name, line });
     });
   });
   return [...stops.values()].map(stop => ({

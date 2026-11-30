@@ -5,6 +5,7 @@ import { loadPublicLines, searchText } from '../../services/lines';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { ROUTE_NOTICE } from '../../services/transport';
 import { buildBusStops, buildLineJourney, getNearbyBusStops, sameBusStop } from '../../services/busStops';
+import officialStops from '../../data/official-bus-stops.json';
 
 const center = [-12.6975, -38.3242];
 const DEFAULT_ZOOM = 12;
@@ -34,7 +35,7 @@ export function ChapterMapa() {
   const [locating, setLocating] = useState(false);
   const [tileError, setTileError] = useState(false);
   const reduced = useReducedMotion();
-  const stops = useMemo(() => buildBusStops(lines), [lines]);
+  const stops = useMemo(() => buildBusStops(lines, officialStops), [lines]);
   const nearbyStops = useMemo(() => getNearbyBusStops(stops, location, NEARBY_RADIUS_METERS), [stops, location]);
   const filteredStops = useMemo(() => nearbyStops.filter(stop => searchText(stopSearchText(stop)).includes(searchText(q))), [nearbyStops, q]);
   const selectedStop = nearbyStops.find(stop => stop.id === selectedStopId);
