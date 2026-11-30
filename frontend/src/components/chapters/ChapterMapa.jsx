@@ -1,3 +1,4 @@
+Warning: fs was declared with const; use let for reassignable variables.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { ArrowLeft, Crosshair, Expand, Search, X } from 'lucide-react';
@@ -28,6 +29,7 @@ export function ChapterMapa() {
   const [q, setQ] = useState('');
   const [selectedStopId, setSelectedStopId] = useState(null);
   const [selectedLineId, setSelectedLineId] = useState(null);
+  const [demoRouteStopId, setDemoRouteStopId] = useState(null);
   const [location, setLocation] = useState(null);
   const [locationStatus, setLocationStatus] = useState('requesting');
   const [requestedLineId, setRequestedLineId] = useState(null);
@@ -39,6 +41,8 @@ export function ChapterMapa() {
   const nearbyStops = useMemo(() => getNearbyBusStops(stops, location, NEARBY_RADIUS_METERS), [stops, location]);
   const filteredStops = useMemo(() => nearbyStops.filter(stop => searchText(stopSearchText(stop)).includes(searchText(q))), [nearbyStops, q]);
   const selectedStop = nearbyStops.find(stop => stop.id === selectedStopId);
+  const demoDestination = selectedStop && nearbyStops.find(stop => stop.id !== selectedStop.id);
+  const demoRouteActive = demoRouteStopId === selectedStopId;
   const selectedLine = selectedStop?.lines.find(line => String(line.id) === String(selectedLineId));
   const journey = useMemo(() => selectedLine ? buildLineJourney(selectedLine.line) : null, [selectedLine]);
 
@@ -179,20 +183,25 @@ export function ChapterMapa() {
       marker.on('click', () => {
         setSelectedStopId(stop.id);
         setSelectedLineId(null);
+        setDemoRouteStopId(null);
       });
     });
     if (journey) {
       L.polyline(journey.path, { color: '#1A237E', weight: 5, opacity: 0.9 }).addTo(layer.current);
     }
-    const bounds = journey ? L.latLngBounds(journey.path) : layer.current.getBounds();
-    if (bounds?.isValid() && (journey || !location)) {
+    const demoPath = demoRouteActive && selectedStop && demoDestination
+      ? [[selectedStop.latitude, selectedStop.longitude], [demoDestination.latitude, demoDestination.longitude]]
+      : null;
+    if (demoPath) L.polyline(demoPath, { color: '#D97706', weight: 5, opacity: 0.9, dashArray: '8 8' }).addTo(layer.current);
+    const bounds = journey ? L.latLngBounds(journey.path) : demoPath ? L.latLngBounds(demoPath) : layer.current.getBounds();
+    if (bounds?.isValid() && (journey || demoPath || !location)) {
       mapRef.current.fitBounds(bounds, {
         padding: [40, 40],
         maxZoom: 15,
         animate: !reduced,
       });
     }
-  }, [filteredStops, selectedStopId, selectedLineId, journey, location, reduced]);
+  }, [filteredStops, selectedStopId, selectedLineId, journey, selectedStop, demoDestination, demoRouteActive, location, reduced]);
 
   useEffect(() => {
     if (!mapRef.current || !location) return;
@@ -218,6 +227,7 @@ export function ChapterMapa() {
   const selectStop = (stop) => {
     setSelectedStopId(stop.id);
     setSelectedLineId(null);
+    setDemoRouteStopId(null);
     mapRef.current?.setView([stop.latitude, stop.longitude], 15, { animate: !reduced });
   };
 
@@ -308,7 +318,15 @@ export function ChapterMapa() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="map-message">Nenhuma linha vinculada a este ponto.</p>}
+              ) : (
+                <div className="map-demo-route">
+                  <p className="map-message">Nenhuma linha oficial está vinculada a este ponto.</p>
+                  {demoDestination && <button type="button" className="btn btn-secondary" onClick={() => setDemoRouteStopId(demoRouteActive ? null : selectedStop.id)}>
+                    {demoRouteActive ? 'Ocultar exemplo' : 'Ver exemplo demonstrativo'}
+                  </button>}
+                  {demoRouteActive && demoDestination && <p className="map-route-notice" role="status"><strong>Exemplo fictício para apresentação.</strong> A linha reta pontilhada liga dois pontos apenas para demonstrar a interface; não representa itinerário oficial e não deve orientar viagens.</p>}
+                </div>
+              )}
               <p className="map-message" role="status">Sem rastreamento ou previsão de chegada disponível.</p>
             </div>
           ) : (
