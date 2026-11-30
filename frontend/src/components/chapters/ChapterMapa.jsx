@@ -1,4 +1,3 @@
-Warning: fs was declared with const; use let for reassignable variables.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { ArrowLeft, Crosshair, Expand, Search, X } from 'lucide-react';
