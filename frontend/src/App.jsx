@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -37,7 +38,7 @@ function LoadingScreen() {
 }
 
 function VlibrasWidget() {
-  React.useEffect(() => {
+  useEffect(() => {
     const initialize = () => {
       if (window.VLibras?.Widget && !document.querySelector('[data-vlibras-ready]')) {
         new window.VLibras.Widget('https://vlibras.gov.br/app');
